@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pappaseng Epistemika — Pengantar Filsafat Ilmu (PBSI UNM)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel / Playfair Display untuk aksen budaya -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js untuk Visualisasi 3D WebVR & WebAR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+          },
+          colors: {
+            makassar: {
+              maroon: '#6B141A',
+              crimson: '#8B1E24',
+              dark: '#1C110E',
+              wood: '#2D1B14',
+              gold: '#D4AF37',
+              goldLight: '#F3E5AB',
+              cream: '#FAF6F0',
+              sand: '#EFE6D8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Kustomisasi Scrollbar & Pola Tenun Sutra Bugis-Makassar Halus */
+    body {
+      background-color: #FAF6F0;
+      color: #1C110E;
+      overflow-x: hidden;
+    }
+
+    .lipa-sabbe-pattern {
+      background-image: 
+        linear-gradient(90deg, rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .gold-glow {
+      box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Animasi Scanning Line untuk Mode AR */
+    @keyframes scanline {
+      0% { top: 8%; opacity: 0.2; }
+      50% { top: 88%; opacity: 0.9; }
+      100% { top: 8%; opacity: 0.2; }
+    }
+    .ar-scanline {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #D4AF37, #FFF, #D4AF37, transparent);
+      box-shadow: 0 0 12px #D4AF37;
+      animation: scanline 3.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Animasi Denyut Hotspot */
+    @keyframes pulseGold {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
+    }
+    .pulse-gold {
+      animation: pulseGold 2.2s infinite;
+    }
+
+    /* Canvas responsif */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      border-radius: 1rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body class="lipa-sabbe-pattern min-h-screen flex flex-col">
+
+  <!-- Notifikasi Toast Non-Blocking (Pengganti alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- HEADER & NAVIGASI FASE (PROGRESS TRACKER 15-20 MENIT) -->
+  <header class="bg-gradient-to-r from-makassar-dark via-makassar-maroon to-makassar-dark text-makassar-cream shadow-xl border-b-2 border-makassar-gold sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <!-- Baris Atas: Identitas Aplikasi & Timer -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-3 border-b border-makassar-gold/30">
+        <div class="flex items-center gap-3">
+          <!-- Simbol Sulapa Eppa SVG -->
+          <div class="w-10 h-10 rounded-xl bg-makassar-gold/20 border border-makassar-gold flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-makassar-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 22 12 12 22 2 12 12 2"></polygon>
+              <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-makassar-gold">PAPPASENG EPISTEMIKA</h1>
+              <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-makassar-gold/20 text-makassar-goldLight border border-makassar-gold/40">AR • VR • GenAI</span>
+            </div>
+            <p class="text-xs text-makassar-cream/85">Pengantar Filsafat Ilmu • Prodi PBSI UNM • Kearifan Lokal <span class="italic text-makassar-goldLight font-medium">Siri' na Pacce</span></p>
+          </div>
+        </div>
+
+        <!-- Timer Belajar Mandiri & Progress Bar -->
+        <div class="flex items-center justify-between md:justify-end gap-4 bg-black/30 px-3.5 py-2 rounded-xl border border-makassar-gold/30">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-makassar-gold"></i>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-makassar-cream/70">Waktu Sesi (Target 15–20m)</div>
+              <div id="session-timer" class="text-sm font-mono font-bold text-makassar-goldLight">00:00</div>
+            </div>
+          </div>
+          <div class="h-7 w-px bg-makassar-gold/30"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-makassar-cream/70">Progres Modul</div>
+            <div class="flex items-center gap-2">
+              <div class="w-20 sm:w-24 h-2 bg-white/15 rounded-full overflow-hidden">
+                <div id="overall-progress-bar" class="h-full bg-makassar-gold transition-all duration-500" style="width: 25%"></div>
+              </div>
+              <span id="overall-progress-text" class="text-xs font-bold text-makassar-gold">1/4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baris Bawah: Stepper 4 Fase Interaktif -->
+      <nav aria-label="Navigasi Fase Pembelajaran" class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-3">
+        <button onclick="switchPhase(1)" id="nav-phase-1" class="phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-makassar-gold text-makassar-dark border-makassar-gold shadow-md">
+          <span id="badge-phase-1" class="w-6 h-6 rounded-lg bg-makassar-dark text-makassar-gold font-bold text-xs flex items-center justify-center shrink-0">1</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">Orientasi & Pappaseng</div>
+            <div class="text-[10px] opacity-80 truncate">3 Menit • Pemantik</div>
+          </div>
+        </button>
+
+        <button onclick="switchPhase(2)" id="nav-phase-2" class="phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-white/5 text-makassar-cream border-white/15 hover:bg-white/10">
+          <span id="badge-phase-2" class="w-6 h-6 rounded-lg bg-white/15 text-makassar-cream font-bold text-xs flex items-center justify-center shrink-0">2</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">VR 3D: Balla Lompoa</div>
+            <div class="text-[10px] opacity-75 truncate">6 Menit • 3 Pilar Ilmu</div>
+          </div>
+        </button>
+
+        <button onclick="switchPhase(3)" id="nav-phase-3" class="phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-white/5 text-makassar-cream border-white/15 hover:bg-white/10">
+          <span id="badge-phase-3" class="w-6 h-6 rounded-lg bg-white/15 text-makassar-cream font-bold text-xs flex items-center justify-center shrink-0">3</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">AR: Anatomi Lontara</div>
+            <div class="text-[10px] opacity-75 truncate">4 Menit • Ada' Tongeng</div>
+          </div>
+        </button>
+
+        <button onclick="switchPhase(4)" id="nav-phase-4" class="phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-white/5 text-makassar-cream border-white/15 hover:bg-white/10">
+          <span id="badge-phase-4" class="w-6 h-6 rounded-lg bg-white/15 text-makassar-cream font-bold text-xs flex items-center justify-center shrink-0">4</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">GenAI: Dialog To Acca</div>
+            <div class="text-[10px] opacity-75 truncate">5 Menit • Dilema Etika</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- FASE 1: ORIENTASI & PEMICU RASA INGIN TAHU (3 MENIT)                  -->
+    <!-- ===================================================================== -->
+    <section id="phase-1" class="phase-section space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg gold-border overflow-hidden">
+        <div class="bg-gradient-to-r from-makassar-maroon to-makassar-wood p-6 sm:p-8 text-makassar-cream relative">
+          <div class="max-w-3xl space-y-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-makassar-gold/20 text-makassar-gold border border-makassar-gold/40">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i> Fase 1 dari 4 • Estimasi 3 Menit
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Menemukan Jiwa Ilmu Bahasa & Sastra dalam Falsafah <span class="text-makassar-gold">Siri' na Pacce</span>
+            </h2>
+            <p class="text-sm sm:text-base text-makassar-cream/90 leading-relaxed">
+              Selamat datang, Mahasiswa Pendidikan Bahasa dan Sastra Indonesia (PBSI) UNM. Sebelum membedah istilah filsafat yang abstrak, mari dengarkan pesan pembuka dari <strong>To Acca</strong> (Cendekiawan Adat Makassar).
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Kartu Dialog To Acca -->
+          <div class="lg:col-span-7 bg-makassar-cream rounded-2xl p-5 sm:p-6 border border-makassar-maroon/20 space-y-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-makassar-maroon text-makassar-gold flex items-center justify-center shrink-0 border-2 border-makassar-gold shadow">
+                <i data-lucide="scroll-text" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h3 class="font-serif font-bold text-lg text-makassar-maroon">Pappaseng dari To Acca</h3>
+                <p class="text-xs text-makassar-wood/75">Penjaga Tradisi Lisan & Kebijaksanaan Lontara</p>
+              </div>
+            </div>
+
+            <blockquote class="p-4 rounded-xl bg-white border-l-4 border-makassar-maroon italic text-makassar-dark text-sm sm:text-base leading-relaxed shadow-sm">
+              "Naiya tau rioloa, punna a'bicara iareka a'sulapa, tena na'kulle assala' kana. Sabab, kana-kananta iami antu cerminang Siri'ta, na panggaukanta iami antu bukti Pacce-ta."
+              <span class="block not-italic text-xs sm:text-sm text-makassar-wood/80 mt-2 font-medium">
+                Artinya: "Orang-orang terdahulu, apabila bertutur atau menulis, tidak boleh asal berucap. Sebab kata-kata kita adalah cermin harga diri/integritas ilmiah (Siri'), dan tindakan kita adalah wujud empati kemanusiaan (Pacce)."
+              </span>
+            </blockquote>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="p-3.5 rounded-xl bg-white border border-makassar-gold/40">
+                <div class="font-bold text-sm text-makassar-maroon flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-makassar-gold"></i> Siri' dalam Filsafat Ilmu
+                </div>
+                <p class="text-xs text-gray-700 mt-1 leading-relaxed">
+                  Landasan <strong>Epistemologis</strong>: Integritas akademik, kejujuran data kebahasaan, pantang menjiplak (plagiarisme), dan menjaga kebenaran objektif (<em>Ada' Tongeng</em>).
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-makassar-gold/40">
+                <div class="font-bold text-sm text-makassar-maroon flex items-center gap-1.5">
+                  <i data-lucide="heart-handshake" class="w-4 h-4 text-makassar-gold"></i> Pacce dalam Filsafat Ilmu
+                </div>
+                <p class="text-xs text-gray-700 mt-1 leading-relaxed">
+                  Landasan <strong>Aksiologis</strong>: Kepekaan sosial, empati terhadap penutur bahasa daerah yang terpinggirkan, serta kebermanfaatan ilmu untuk mencerdaskan bangsa.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Pilihan Fokus Kajian Mahasiswa -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border-2 border-makassar-gold/60 shadow-sm space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-makassar-maroon">Langkah Personalisasi Belajar</span>
+              <h3 class="text-lg font-bold text-makassar-dark mt-0.5">Pilih Fokus Minat Studi Anda di PBSI</h3>
+              <p class="text-xs text-gray-600 mt-1">Pilihan Anda akan menyesuaikan contoh objek filsafat di ruang VR/AR serta studi kasus dilema etika bersama AI To Acca.</p>
+            </div>
+
+            <div class="space-y-2.5" id="track-selector">
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-makassar-maroon bg-makassar-maroon/5 cursor-pointer transition-all" onclick="selectTrack('linguistik', this)">
+                <input type="radio" name="study_track" value="linguistik" checked class="mt-1 accent-makassar-maroon">
+                <div>
+                  <div class="font-bold text-sm text-makassar-dark">1. Linguistik & Kajian Bahasa</div>
+                  <div class="text-xs text-gray-600">Hakikat struktur bahasa, sosiolinguistik, dan dokumentasi bahasa daerah Sulawesi Selatan.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-makassar-maroon/50 cursor-pointer transition-all" onclick="selectTrack('sastra', this)">
+                <input type="radio" name="study_track" value="sastra" class="mt-1 accent-makassar-maroon">
+                <div>
+                  <div class="font-bold text-sm text-makassar-dark">2. Kesusastraan & Filologi</div>
+                  <div class="text-xs text-gray-600">Hermeneutika teks sastra, naskah kuno Lontara, dan etika alih wahana sastra lisan.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 hover:border-makassar-maroon/50 cursor-pointer transition-all" onclick="selectTrack('pengajaran', this)">
+                <input type="radio" name="study_track" value="pengajaran" class="mt-1 accent-makassar-maroon">
+                <div>
+                  <div class="font-bold text-sm text-makassar-dark">3. Pendidikan & Pengajaran Bahasa</div>
+                  <div class="text-xs text-gray-600">Epistemologi pemerolehan bahasa, evaluasi pembelajaran kritis, dan literasi digital.</div>
+                </div>
+              </label>
+            </div>
+
+            <button onclick="completePhase1()" class="w-full py-3.5 px-5 rounded-xl bg-makassar-maroon hover:bg-makassar-crimson text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <span>Masuki Ruang Virtual Balla Lompoa (VR)</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FASE 2: EKSPLORASI VR 3D - BALLA LOMPOA (6 MENIT)                     -->
+    <!-- ===================================================================== -->
+    <section id="phase-2" class="phase-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg gold-border p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-makassar-maroon/10 text-makassar-maroon">
+              <i data-lucide="boxes" class="w-3.5 h-3.5"></i> Fase 2 dari 4 • Simulasi WebVR 3D (6 Menit)
+            </span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-makassar-dark mt-1">
+              Arsitektur Tiga Pilar Ilmu: <span class="text-makassar-maroon">Balla Lompoa</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-600">
+              Putar model 3D (seret layar/mouse) dan klik <strong>ketiga pilar struktural rumah</strong> di bawah ini untuk membuka bedah Ontologi, Epistemologi, dan Aksiologi.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-medium text-gray-600">Pilar Dieksplorasi:</span>
+            <span id="vr-explored-count" class="px-3 py-1 rounded-full bg-makassar-gold/25 text-makassar-dark font-bold text-xs border border-makassar-gold">0 / 3 Pilar</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Kanvas 3D WebVR Interaktif -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <div class="canvas-container bg-gradient-to-b from-[#1a110e] via-[#2d1a14] to-[#120b09] border-2 border-makassar-gold/50 shadow-inner h-[380px] sm:h-[440px]" id="vr-canvas-wrapper">
+              <!-- HUD Overlay VR -->
+              <div class="absolute top-3 left-3 z-10 flex flex-wrap gap-2 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-makassar-gold text-[11px] font-mono border border-makassar-gold/40 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> WEB-VR 360° AKTIF
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white/80 text-[11px]">
+                  Seret: Putar • Scroll: Zoom
+                </span>
+              </div>
+
+              <!-- Tombol Kontrol Cepat Kamera & Hotspot -->
+              <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap justify-center gap-2">
+                <button onclick="focusVRPart('ontologi')" id="btn-vr-ontologi" class="px-3 py-2 rounded-xl bg-amber-900/90 hover:bg-amber-800 text-amber-100 border border-amber-400/60 text-xs font-bold shadow-lg flex items-center gap-1.5 transition-all cursor-pointer">
+                  <span id="check-vr-ontologi" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  1. Awa Bola (Ontologi)
+                </button>
+                <button onclick="focusVRPart('epistemologi')" id="btn-vr-epistemologi" class="px-3 py-2 rounded-xl bg-red-900/90 hover:bg-red-800 text-red-100 border border-makassar-gold text-xs font-bold shadow-lg flex items-center gap-1.5 transition-all cursor-pointer">
+                  <span id="check-vr-epistemologi" class="w-2 h-2 rounded-full bg-makassar-gold"></span>
+                  2. Kale Bola (Epistemologi)
+                </button>
+                <button onclick="focusVRPart('aksiologi')" id="btn-vr-aksiologi" class="px-3 py-2 rounded-xl bg-yellow-700/90 hover:bg-yellow-600 text-white border border-yellow-300 text-xs font-bold shadow-lg flex items-center gap-1.5 transition-all cursor-pointer">
+                  <span id="check-vr-aksiologi" class="w-2 h-2 rounded-full bg-yellow-200"></span>
+                  3. Rakkeang (Aksiologi)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Penjelasan & Cek Pemahaman Interaktif -->
+          <div class="lg:col-span-5 flex flex-col justify-between bg-makassar-cream rounded-2xl p-5 border border-makassar-maroon/20">
+            <div id="vr-info-panel" class="space-y-4">
+              <div class="inline-block px-3 py-1 rounded-lg bg-makassar-maroon text-makassar-gold text-xs font-bold">
+                Panduan Eksplorasi Kosmologi Balla Lompoa
+              </div>
+              <h3 class="font-serif text-xl font-bold text-makassar-dark">Pilih Bagian Rumah Panggung</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                Dalam kosmologi Bugis-Makassar, rumah panggung (*Balla Lompoa*) melambangkan struktur alam semesta dan tatanan berpikir manusia (*Sulapa Eppa*):
+              </p>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-gray-800">
+                <li class="p-3 rounded-xl bg-white border border-gray-200">
+                  <strong class="text-makassar-maroon">Awa Bola (Kolong & Tiang Fondasi):</strong> Memetakan <em>Ontologi</em> — apa hakikat objek yang dikaji dalam bahasa & sastra?
+                </li>
+                <li class="p-3 rounded-xl bg-white border border-gray-200">
+                  <strong class="text-makassar-maroon">Kale Bola (Badan Rumah & Posi' Bola):</strong> Memetakan <em>Epistemologi</em> — bagaimana metode membuktikan kebenaran ilmiah?
+                </li>
+                <li class="p-3 rounded-xl bg-white border border-gray-200">
+                  <strong class="text-makassar-maroon">Rakkeang (Loteng Pusaka):</strong> Memetakan <em>Aksiologi</em> — untuk nilai luhur apa ilmu bahasa digunakan?
+                </li>
+              </ul>
+            </div>
+
+            <!-- Kuis Mini Cek Pemahaman VR -->
+            <div id="vr-quiz-box" class="hidden mt-4 pt-4 border-t border-makassar-maroon/20 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-makassar-maroon flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> Cek Pemahaman Cepat
+              </div>
+              <p id="vr-quiz-question" class="text-xs sm:text-sm font-semibold text-makassar-dark"></p>
+              <div id="vr-quiz-options" class="space-y-2"></div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-gray-200 flex items-center justify-between gap-3">
+              <button onclick="switchPhase(1)" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-100 cursor-pointer">
+                ← Kembali
+              </button>
+              <button onclick="completePhase2()" id="btn-next-phase-3" class="px-5 py-2.5 rounded-xl bg-makassar-maroon hover:bg-makassar-crimson text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition-all cursor-pointer">
+                <span>Lanjut ke Mode AR Lontara</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FASE 3: INTERAKSI AR - ANATOMI LONTARA & ADA' TONGENG (4 MENIT)       -->
+    <!-- ===================================================================== -->
+    <section id="phase-3" class="phase-section hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg gold-border p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-makassar-gold/25 text-makassar-dark border border-makassar-gold">
+              <i data-lucide="scan" class="w-3.5 h-3.5"></i> Fase 3 dari 4 • Simulasi WebAR Artefak Budaya (4 Menit)
+            </span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-makassar-dark mt-1">
+              Bedah Semiotika Artefak <span class="text-makassar-maroon">Sulapa Eppa & Lontara</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-600">
+              Amati proyeksi objek 3D AR di bawah ini dan klik <strong>3 Lapisan Makna Filosofis</strong> untuk membedah hubungan bahasa, kebenaran, dan <em>Siri' na Pacce</em>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleARCameraMode()" id="btn-toggle-camera" class="px-3.5 py-2 rounded-xl bg-makassar-dark hover:bg-makassar-wood text-makassar-gold border border-makassar-gold text-xs font-bold flex items-center gap-2 shadow cursor-pointer">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span id="camera-btn-label">Aktifkan Kamera AR / Ruang Nyata</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Viewport WebAR 3D -->
+          <div class="lg:col-span-7">
+            <div class="canvas-container relative bg-gradient-to-br from-[#231712] via-[#3a2219] to-[#170f0c] border-2 border-makassar-gold h-[380px] sm:h-[430px]" id="ar-canvas-wrapper">
+              <!-- Video Element untuk Simulasi/Kamera AR Asli -->
+              <video id="ar-webcam-feed" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover opacity-80"></video>
+
+              <!-- Garis Pemindai AR -->
+              <div class="ar-scanline"></div>
+
+              <!-- Sudut Frame AR HUD -->
+              <div class="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-makassar-gold pointer-events-none"></div>
+              <div class="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-makassar-gold pointer-events-none"></div>
+              <div class="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-makassar-gold pointer-events-none"></div>
+              <div class="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-makassar-gold pointer-events-none"></div>
+
+              <!-- Label Status AR -->
+              <div class="absolute top-3 left-12 right-12 flex justify-between items-center pointer-events-none">
+                <span class="px-2.5 py-1 rounded bg-black/65 text-makassar-gold text-[11px] font-mono border border-makassar-gold/40">
+                  MARKER: SULAPA_EPPA_01 [TERDETEKSI]
+                </span>
+                <span id="ar-layer-indicator" class="px-2.5 py-1 rounded bg-makassar-maroon/90 text-white text-[11px] font-semibold">
+                  Lapisan 1: Semiotika Ontologis
+                </span>
+              </div>
+
+              <!-- Teks Aksara Lontara Mengambang (Overlay Kontekstual) -->
+              <div class="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-md p-3.5 rounded-xl border border-makassar-gold/50 text-center pointer-events-none">
+                <div class="text-makassar-gold font-serif text-sm sm:text-base tracking-widest">
+                  ᨀᨊ ᨈᨚᨂᨛ ᨊ ᨔᨗᨑᨗ ᨊ ᨄᨌᨙ
+                </div>
+                <div class="text-[11px] text-makassar-cream/90 mt-0.5">
+                  "Kana Tongeng na Siri' na Pacce" — Kata yang Benar, Harga Diri Akademik, dan Solidaritas Kemanusiaan
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Bedah 3 Lapisan Semiotika & Filsafat Bahasa -->
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-makassar-maroon">Pilih Lapisan Bedah Artefak AR:</div>
+
+              <button onclick="selectARLayer(1)" id="ar-btn-1" class="w-full text-left p-3.5 rounded-xl border-2 border-makassar-maroon bg-makassar-maroon/5 transition-all cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-makassar-maroon">Lapisan 1: Tanda & Makna (Ontologi Bahasa)</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-makassar-maroon text-white">Aktif</span>
+                </div>
+                <p class="text-xs text-gray-700 mt-1">Aksara Lontara <em>Sulapa Eppa</em> (empat penjuru) memandang bahasa bukan sekadar bunyi fisik, melainkan realitas mental dan kosmos budaya masyarakat.</p>
+              </button>
+
+              <button onclick="selectARLayer(2)" id="ar-btn-2" class="w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-makassar-maroon/50 bg-white transition-all cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-makassar-dark">Lapisan 2: Ada' Tongeng (Epistemologi Kebenaran)</span>
+                  <span class="text-xs text-gray-400">Klik Bedah</span>
+                </div>
+                <p class="text-xs text-gray-600 mt-1">Dalam teori korespondensi & konsistensi filsafat ilmu, <em>Ada' Tongeng</em> menuntut kesesuaian antara proposisi bahasa dengan fakta empiris tanpa manipulasi.</p>
+              </button>
+
+              <button onclick="selectARLayer(3)" id="ar-btn-3" class="w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-makassar-maroon/50 bg-white transition-all cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-makassar-dark">Lapisan 3: Siri' na Pacce (Aksiologi & Pragmatik)</span>
+                  <span class="text-xs text-gray-400">Klik Bedah</span>
+                </div>
+                <p class="text-xs text-gray-600 mt-1">Simbol Badik dalam sarungnya mengajarkan pengendalian diri: ilmuwan bahasa wajib menjaga martabat subjek penelitian (<em>Siri'</em>) dan membela kemanusiaan (<em>Pacce</em>).</p>
+              </button>
+            </div>
+
+            <!-- Box Analisis Mendalam Lapisan Aktif -->
+            <div id="ar-detail-card" class="p-4 rounded-xl bg-makassar-cream border border-makassar-gold/60 space-y-2">
+              <div class="text-xs font-bold text-makassar-maroon uppercase">Implikasi bagi Mahasiswa PBSI UNM:</div>
+              <p id="ar-detail-text" class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                Secara ontologis, ketika meneliti bahasa daerah atau karya sastra Bugis-Makassar, mahasiswa tidak boleh memperlakukannya sebagai "benda mati", melainkan entitas hidup yang menyimpan cara pandang dunia penuturnya.
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button onclick="switchPhase(2)" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-100 cursor-pointer">
+                ← Kembali ke VR
+              </button>
+              <button onclick="completePhase3()" class="px-5 py-2.5 rounded-xl bg-makassar-maroon hover:bg-makassar-crimson text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition-all cursor-pointer">
+                <span>Masuk Simulasi AI To Acca</span>
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FASE 4: SIMULASI GENERATIVE AI - DIALOG TO ACCA (5 MENIT)             -->
+    <!-- ===================================================================== -->
+    <section id="phase-4" class="phase-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Kolom Kiri: Skenario Dilema Etika PBSI UNM -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl shadow-lg gold-border p-5 sm:p-6 space-y-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-makassar-maroon/10 text-makassar-maroon">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i> Fase 4 dari 4 • Simulasi GenAI (5 Menit)
+            </span>
+            <h2 class="font-serif text-xl font-bold text-makassar-dark">
+              Ujian Dialektika Bersama <span class="text-makassar-maroon">AI To Acca</span>
+            </h2>
+
+            <!-- Kartu Studi Kasus Dinamis sesuai Track di Fase 1 -->
+            <div class="p-4 rounded-xl bg-makassar-cream border-l-4 border-makassar-maroon space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-makassar-maroon">Studi Kasus Dilema Filsafat Ilmu</span>
+                <span id="case-track-badge" class="text-[11px] px-2 py-0.5 rounded bg-makassar-wood text-makassar-gold font-medium">Fokus: Linguistik</span>
+              </div>
+              <p id="case-study-text" class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                Sebuah tim peneliti muda mendokumentasikan tuturan ritual sakral bahasa daerah di pedalaman Sulawesi Selatan. Demi mengejar viralitas dan komersialisasi konten digital, tim tersebut berencana mengubah terjemahan maknanya agar terdengar sensasional serta tidak mencantumkan nama komunitas penutur asli sebagai pemilik pengetahuan.
+              </p>
+            </div>
+
+            <!-- Panduan Kerangka Jawaban -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-gray-700">Gunakan 3 Kunci Analisis dalam Jawaban Anda:</div>
+              <div class="grid grid-cols-1 gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200 flex items-start gap-2">
+                  <span class="font-bold text-makassar-maroon">1. Epistemologi:</span>
+                  <span>Pelanggaran prinsip kebenaran ilmiah (<em>Ada' Tongeng</em>) & manipulasi data.</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200 flex items-start gap-2">
+                  <span class="font-bold text-makassar-maroon">2. Siri':</span>
+                  <span>Harga diri & integritas peneliti yang ternoda akibat ketidakjujuran akademik.</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200 flex items-start gap-2">
+                  <span class="font-bold text-makassar-maroon">3. Pacce & Aksiologi:</span>
+                  <span>Empati terhadap hak budaya masyarakat penutur & kebermanfaatan etis ilmu.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Contoh Pemantik Cepat -->
+            <div class="pt-1">
+              <button onclick="fillSampleArgument()" class="text-xs text-makassar-maroon hover:underline font-semibold flex items-center gap-1 cursor-pointer">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Sisipkan kerangka argumen pemantik
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Sertifikat Penyelesaian (Muncul setelah evaluasi AI) -->
+          <div id="completion-certificate" class="hidden bg-gradient-to-br from-makassar-dark via-makassar-maroon to-makassar-wood text-makassar-cream rounded-2xl p-5 sm:p-6 border-2 border-makassar-gold shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-widest text-makassar-gold">Bukti Penyelesaian Modul</span>
+              <i data-lucide="award" class="w-6 h-6 text-makassar-gold"></i>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-white">Sertifikat Refleksi Epistemika</h3>
+            <p class="text-xs text-makassar-cream/90 leading-relaxed">
+              Telah menyelesaikan alur belajar interaktif AR/VR & GenAI <strong>Pappaseng Epistemika</strong> (Pengantar Filsafat Ilmu — PBSI UNM) berbasis kearifan lokal <em>Siri' na Pacce</em>.
+            </p>
+            <div class="p-3 rounded-xl bg-black/35 border border-makassar-gold/30 text-xs space-y-1">
+              <div><strong>Fokus Kajian:</strong> <span id="cert-track">Linguistik</span></div>
+              <div><strong>Durasi Eksplorasi:</strong> <span id="cert-duration">15 Menit</span></div>
+              <div><strong>Predikat Analisis AI:</strong> <span id="cert-score" class="text-makassar-gold font-bold">Sangat Kritis & Berintegritas</span></div>
+            </div>
+            <button onclick="copySummaryReport()" class="w-full py-2.5 px-4 rounded-xl bg-makassar-gold hover:bg-makassar-goldLight text-makassar-dark font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Salin Ringkasan Hasil untuk Laporan PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Antarmuka Chat Generative AI To Acca -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-lg gold-border flex flex-col h-[540px] overflow-hidden">
+          <!-- Header Chat -->
+          <div class="bg-makassar-dark text-makassar-cream px-5 py-3.5 border-b border-makassar-gold/40 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-makassar-maroon border border-makassar-gold flex items-center justify-center text-makassar-gold font-serif font-bold">
+                TA
+              </div>
+              <div>
+                <div class="text-sm font-bold text-makassar-gold flex items-center gap-2">
+                  AI To Acca (Cendekiawan Filsafat & Budaya)
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </div>
+                <div class="text-[11px] text-makassar-cream/70">Powered by Gemini AI • Dialectical Socratic Evaluator</div>
+              </div>
+            </div>
+            <button onclick="resetChat()" class="text-xs text-makassar-cream/70 hover:text-makassar-gold flex items-center gap-1 cursor-pointer" title="Ulangi Dialog">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+            </button>
+          </div>
+
+          <!-- Area Pesan Chat -->
+          <div id="chat-messages" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-makassar-cream/50">
+            <!-- Pesan Awal AI -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-makassar-maroon text-makassar-gold flex items-center justify-center text-xs font-serif font-bold shrink-0 border border-makassar-gold">
+                TA
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm max-w-[85%] space-y-2">
+                <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                  <em>Salama'ki tappada salama'</em>, Ananda mahasiswa PBSI UNM. Saya <strong>To Acca</strong>. Anda telah menjelajahi struktur ilmu di <em>Balla Lompoa</em> dan membedah <em>Ada' Tongeng</em> pada Lontara.
+                </p>
+                <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                  Sekarang, bacalah <strong>Studi Kasus Dilema Etika</strong> di panel samping. Bagaimana sikap filosofis Anda menanggapi kasus tersebut ditinjau dari aspek <strong>Epistemologi, Aksiologi, serta nilai Siri' na Pacce</strong>?
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Form Chat -->
+          <form onsubmit="handleChatSubmit(event)" class="p-3.5 bg-white border-t border-gray-200 flex items-end gap-2.5">
+            <textarea id="chat-input" rows="2" placeholder="Tuliskan analisis filosofis Anda (kaitkan Ontologi/Epistemologi/Aksiologi dan Siri' na Pacce)..." class="flex-1 rounded-xl border border-gray-300 focus:border-makassar-maroon focus:ring-2 focus:ring-makassar-maroon/20 p-2.5 text-xs sm:text-sm resize-none outline-none"></textarea>
+            <button type="submit" id="chat-send-btn" class="px-4 py-3 rounded-xl bg-makassar-maroon hover:bg-makassar-crimson text-white font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 shrink-0 transition-all cursor-pointer">
+              <span>Kirim</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER INFORMASI AKADEMIK -->
+  <footer class="bg-makassar-dark text-makassar-cream/75 text-xs py-4 px-4 border-t border-makassar-gold/30 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div>
+        <strong>Pappaseng Epistemika</strong> — Prototipe Media Pembelajaran Interaktif AR/VR & GenAI
+      </div>
+      <div>
+        Mata Kuliah Pengantar Filsafat Ilmu • Prodi Pendidikan Bahasa dan Sastra Indonesia • Universitas Negeri Makassar (UNM)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC: STATE, THREE.JS (VR & AR), GEMINI AI & INTERAKSI      -->
+  <!-- ======================================================================= -->
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // State Global Aplikasi
+    const appState = {
+      currentPhase: 1,
+      completedPhases: new Set([1]),
+      selectedTrack: 'linguistik',
+      vrExplored: new Set(),
+      arLayer: 1,
+      arCameraActive: false,
+      webcamStream: null,
+      secondsElapsed: 0,
+      chatHistory: [],
+      aiEvaluated: false
+    };
+
+    // Data Kontekstual Berdasarkan Minat Studi PBSI UNM
+    const trackData = {
+      linguistik: {
+        label: 'Linguistik & Kajian Bahasa',
+        caseStudy: 'Sebuah tim peneliti muda mendokumentasikan tuturan ritual sakral bahasa daerah di pedalaman Sulawesi Selatan. Demi mengejar viralitas dan komersialisasi konten digital, tim tersebut berencana mengubah terjemahan maknanya agar terdengar sensasional serta tidak mencantumkan nama komunitas penutur asli sebagai pemilik pengetahuan.',
+        sampleAnswer: 'Secara epistemologis, tindakan mengubah terjemahan makna demi viralitas melanggar prinsip Ada\' Tongeng (kesesuaian ilmu dengan fakta empiris) dan merusak validitas data linguistik. Dari sudut pandang Siri\', peneliti kehilangan integritas dan harga diri akademik karena memanipulasi data serta mengabaikan hak cipta penutur. Sementara dari nilai Pacce dan aksiologi, ilmu bahasa seharusnya memuliakan dan melestarikan martabat masyarakat penutur lokal, bukan mengeksploitasinya demi keuntungan komersial.'
+      },
+      sastra: {
+        label: 'Kesusastraan & Filologi',
+        caseStudy: 'Seorang mahasiswa menemukan naskah Lontara sastra klasik milik keluarga adat di Gowa yang berisi pesan moral sakral. Tanpa izin ahli waris, ia memublikasikan suntingan teks tersebut dengan memotong bagian nasihat adatnya agar sesuai selera pasar populer, lalu mengklaimnya sebagai karya saduran pribadinya.',
+        sampleAnswer: 'Secara ontologis dan epistemologis, memotong bagian sakral naskah Lontara menghilangkan keutuhan hakikat teks dan melanggar etika filologi serta Ada\' Tongeng. Berdasarkan falsafah Siri\', mengklaim warisan intelektual leluhur tanpa izin adalah bentuk pelanggaran kehormatan ilmiah (plagiarisme). Melalui prinsip Pacce (aksiologi), pengkaji sastra wajib menjaga amanah budaya dan memberikan manfaat edukatif yang menghormati pemilik sah tradisi tersebut.'
+      },
+      pengajaran: {
+        label: 'Pendidikan & Pengajaran Bahasa',
+        caseStudy: 'Dalam pengembangan bahan ajar bahasa Indonesia berbasis AI untuk sekolah di Sulawesi Selatan, seorang pengembang memilih menghapus seluruh contoh konteks sastra dan kearifan lokal karena dianggap kuno, serta menggunakan teks terjemahan otomatis yang penuh bias budaya tanpa melalui proses validasi pedagogis.',
+        sampleAnswer: 'Secara epistemologis, mengandalkan terjemahan otomatis tanpa validasi pedagogis mengabaikan kebenaran metode ilmiah dalam pembelajaran bahasa. Dari perspektif Siri\', seorang pendidik bahasa harus memiliki kebanggaan dan tanggung jawab moral atas mutu keilmuan yang diajarkannya. Sedangkan nilai Pacce menuntut kepekaan aksiologis: pembelajaran bahasa harus memanusiakan peserta didik dengan berpijak pada akar budaya mereka sendiri agar bermakna.'
+      }
+    };
+
+    // Data 3 Pilar VR Balla Lompoa
+    const vrPillarsData = {
+      ontologi: {
+        title: '1. Awa Bola (Kolong Rumah) — Landasan Ontologi',
+        subtitle: 'Hakikat Realitas Objek Kajian Bahasa & Sastra',
+        desc: 'Sebagaimana tiang-tiang kokoh di bagian bawah (Awa Bola) menopang seluruh bangunan rumah panggung Makassar, Ontologi mempertanyakan: "Apa sebenarnya hakikat bahasa dan karya sastra yang kita kaji?" Apakah bahasa sekadar sistem tanda formal (strukturalisme), atau realitas sosial-budaya yang hidup dalam kesadaran penuturnya?',
+        quizQ: 'Dalam perumpamaan Balla Lompoa, mengapa Ontologi ditempatkan pada bagian Awa Bola (fondasi bawah)?',
+        options: [
+          { text: 'Karena ontologi membahas dasar keberadaan hakikat objek ilmu sebelum diteliti lebih jauh.', correct: true },
+          { text: 'Karena ontologi hanya membahas aspek teknis penulisan daftar pustaka.', correct: false }
+        ]
+      },
+      epistemologi: {
+        title: '2. Kale Bola (Badan Rumah / Posi\' Bola) — Landasan Epistemologi',
+        subtitle: 'Cara Memperoleh & Menguji Kebenaran Ilmiah',
+        desc: 'Kale Bola adalah ruang kehidupan tempat manusia berinteraksi, berpusat pada Posi\' Bola (tiang pusat). Dalam Epistemologi, kita mengkaji metode sahih untuk memperoleh pengetahuan bahasa/sastra—melalui rasionalisme, empirisme lapangan, maupun hermeneutika—yang diikat oleh prinsip Siri\' dan Ada\' Tongeng (kejujuran dan ketepatan bukti).',
+        quizQ: 'Nilai budaya Makassar manakah yang paling erat mengawal validitas metode penelitian pada tahap Epistemologi?',
+        options: [
+          { text: 'Ada\' Tongeng (kesesuaian ucapan/data dengan kebenaran faktual) dan Siri\' akademik.', correct: true },
+          { text: 'Kecepatan memviralkan hasil penelitian tanpa verifikasi data lapangan.', correct: false }
+        ]
+      },
+      aksiologi: {
+        title: '3. Rakkeang (Loteng Pusaka) — Landasan Aksiologi',
+        subtitle: 'Nilai Guna, Etika, dan Kebermanfaatan Ilmu',
+        desc: 'Rakkeang adalah bagian tertinggi rumah panggung tempat menyimpan pusaka dan benih kehidupan (padi). Aksiologi menuntut agar ilmu bahasa dan sastra tidak berhenti di menara gading, melainkan menjelma menjadi Pacce—empati sosial yang membebaskan, mencerdaskan, dan menjaga martabat kemanusiaan.',
+        quizQ: 'Bagaimana wujud penerapan Aksiologi berbasis Pacce bagi calon guru Bahasa dan Sastra Indonesia?',
+        options: [
+          { text: 'Menggunakan ilmu bahasa untuk memberdayakan literasi masyarakat dan menghargai keragaman budaya.', correct: true },
+          { text: 'Menggunakan kemampuan retorika bahasa untuk memanipulasi opini publik demi kepentingan pribadi.', correct: false }
+        ]
+      }
+    };
+
+    // Data 3 Lapisan AR Lontara
+    const arLayersData = {
+      1: {
+        indicator: 'Lapisan 1: Semiotika Ontologis',
+        detail: 'Secara ontologis, ketika meneliti bahasa daerah atau karya sastra Bugis-Makassar, mahasiswa tidak boleh memperlakukannya sebagai "benda mati", melainkan entitas hidup yang menyimpan cara pandang dunia (worldview) dan kosmologi Sulapa Eppa penuturnya.'
+      },
+      2: {
+        indicator: 'Lapisan 2: Ada\' Tongeng (Epistemologi)',
+        detail: 'Dalam tradisi keilmuan Lontara, "Ada\' Tongeng" menegaskan bahwa kebenaran epistemologis tercapai bila tuturan ilmiah selaras dengan realitas empiris dan didukung penalaran logis yang dapat dipertanggungjawabkan secara terbuka.'
+      },
+      3: {
+        indicator: 'Lapisan 3: Siri\' na Pacce (Aksiologi)',
+        detail: 'Simbol Badik dalam sarungnya mengajarkan bahwa ketajaman analisis bahasa harus dikendalikan oleh etika. Peneliti memiliki Siri\' (malu berbuat curang/plagiat) dan Pacce (empati untuk melindungi hak budaya komunitas penutur).'
+      }
+    };
+
+    // =========================================================================
+    // SISTEM NAVIGASI FASE & TIMER
+    // =========================================================================
+    function startSessionTimer() {
+      setInterval(() => {
+        appState.secondsElapsed++;
+        const mins = String(Math.floor(appState.secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(appState.secondsElapsed % 60).padStart(2, '0');
+        document.getElementById('session-timer').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-emerald-900 border-emerald-400 text-white'
+        : 'bg-makassar-dark border-makassar-gold text-makassar-cream';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm flex items-center gap-2.5 transition-all transform translate-y-2 opacity-0 ${bgClass}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-makassar-gold shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function switchPhase(phaseNum) {
+      appState.currentPhase = phaseNum;
+      appState.completedPhases.add(phaseNum);
+
+      // Sembunyikan semua section, tampilkan yang dipilih
+      document.querySelectorAll('.phase-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`phase-${phaseNum}`).classList.remove('hidden');
+
+      // Perbarui gaya tab navigasi
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`nav-phase-${i}`);
+        const badge = document.getElementById(`badge-phase-${i}`);
+        if (i === phaseNum) {
+          btn.className = 'phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-makassar-gold text-makassar-dark border-makassar-gold shadow-md cursor-pointer';
+          badge.className = 'w-6 h-6 rounded-lg bg-makassar-dark text-makassar-gold font-bold text-xs flex items-center justify-center shrink-0';
+        } else if (appState.completedPhases.has(i)) {
+          btn.className = 'phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-makassar-maroon/60 text-makassar-cream border-makassar-gold/40 hover:bg-makassar-maroon cursor-pointer';
+          badge.className = 'w-6 h-6 rounded-lg bg-makassar-gold/30 text-makassar-gold font-bold text-xs flex items-center justify-center shrink-0';
+        } else {
+          btn.className = 'phase-tab text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 bg-white/5 text-makassar-cream border-white/15 hover:bg-white/10 cursor-pointer';
+          badge.className = 'w-6 h-6 rounded-lg bg-white/15 text-makassar-cream font-bold text-xs flex items-center justify-center shrink-0';
+        }
+      }
+
+      // Perbarui progress bar
+      const completedCount = appState.completedPhases.size;
+      const pct = Math.round((completedCount / 4) * 100);
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('overall-progress-text').textContent = `${completedCount}/4`;
+
+      // Inisialisasi atau resize canvas 3D saat tab dibuka
+      if (phaseNum === 2) {
+        initVRScene();
+        resizeVRCanvas();
+      } else if (phaseNum === 3) {
+        initARScene();
+        resizeARCanvas();
+      } else if (phaseNum === 4) {
+        updateCaseStudyUI();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Fase 1 Handlers
+    function selectTrack(trackKey, labelEl) {
+      appState.selectedTrack = trackKey;
+      document.querySelectorAll('#track-selector label').forEach(el => {
+        el.classList.remove('border-2', 'border-makassar-maroon', 'bg-makassar-maroon/5');
+        el.classList.add('border', 'border-gray-200');
+      });
+      labelEl.classList.remove('border', 'border-gray-200');
+      labelEl.classList.add('border-2', 'border-makassar-maroon', 'bg-makassar-maroon/5');
+    }
+
+    function completePhase1() {
+      showToast(`Fokus kajian "${trackData[appState.selectedTrack].label}" disimpan. Memasuki ruang VR Balla Lompoa...`, 'success');
+      switchPhase(2);
+    }
+
+    function completePhase2() {
+      if (appState.vrExplored.size < 3) {
+        showToast('Tips: Pastikan Anda mengeklik ketiga pilar (Awa Bola, Kale Bola, Rakkeang) untuk pemahaman utuh!', 'info');
+      } else {
+        showToast('Ketiga pilar filsafat ilmu berhasil dieksplorasi! Melanjutkan ke mode WebAR Lontara.', 'success');
+      }
+      switchPhase(3);
+    }
+
+    function completePhase3() {
+      if (appState.arCameraActive) {
+        toggleARCameraMode(); // Matikan kamera saat pindah fase
+      }
+      showToast('Bedah semiotika Lontara selesai. Kini saatnya berdialog dengan AI To Acca.', 'success');
+      switchPhase(4);
+    }
+
+    // =========================================================================
+    // FASE 2: THREE.JS WEB-VR 3D BALLA LOMPOA
+    // =========================================================================
+    let vrScene, vrCamera, vrRenderer, houseGroup;
+    let vrInitialized = false;
+    let vrRotY = 0.45, vrRotX = 0.2, vrZoom = 11;
+    let vrTargetY = 0;
+    let vrPartsMeshes = {};
+
+    function initVRScene() {
+      if (vrInitialized) return;
+      const container = document.getElementById('vr-canvas-wrapper');
+      if (!container) return;
+
+      vrScene = new THREE.Scene();
+      vrScene.fog = new THREE.FogExp2(0x1a110e, 0.035);
+
+      vrCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+      vrRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      vrRenderer.setSize(container.clientWidth, container.clientHeight);
+      vrRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(vrRenderer.domElement);
+
+      // Pencahayaan hangat khas obor/emas
+      const ambientLight = new THREE.AmbientLight(0xfff1dc, 0.7);
+      vrScene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffd27d, 1.2);
+      dirLight.position.set(8, 12, 10);
+      vrScene.add(dirLight);
+
+      const rimLight = new THREE.PointLight(0x8b1e24, 1.5, 20);
+      rimLight.position.set(-6, 4, -6);
+      vrScene.add(rimLight);
+
+      // Lantai Grid Kosmologi Sulapa Eppa
+      const gridHelper = new THREE.GridHelper(18, 18, 0xd4af37, 0x4a2c20);
+      gridHelper.position.y = -2.2;
+      vrScene.add(gridHelper);
+
+      // Grup Bangunan Balla Lompoa
+      houseGroup = new THREE.Group();
+      vrScene.add(houseGroup);
+
+      // 1. AWA BOLA (Tiang-tiang panggung & Fondasi - ONTOLOGI)
+      const awaGroup = new THREE.Group();
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.6, metalness: 0.1 });
+      const pillarPositions = [
+        [-2.2, -1.1, -1.4], [0, -1.1, -1.4], [2.2, -1.1, -1.4],
+        [-2.2, -1.1, 0],    [0, -1.1, 0],    [2.2, -1.1, 0],
+        [-2.2, -1.1, 1.4],  [0, -1.1, 1.4],  [2.2, -1.1, 1.4]
+      ];
+      pillarPositions.forEach(pos => {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.2, 12), pillarMat);
+        cyl.position.set(pos[0], pos[1], pos[2]);
+        awaGroup.add(cyl);
+      });
+      // Marker Hotspot Ontologi
+      const markerOnto = createHotspotSphere(0xf59e0b);
+      markerOnto.position.set(0, -1.1, 1.7);
+      awaGroup.add(markerOnto);
+      houseGroup.add(awaGroup);
+      vrPartsMeshes.ontologi = awaGroup;
+
+      // 2. KALE BOLA (Badan Rumah Panggung - EPISTEMOLOGI)
+      const kaleGroup = new THREE.Group();
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x7a2323, roughness: 0.5, metalness: 0.15 });
+      const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.9, 3.4), wallMat);
+      bodyMesh.position.set(0, 0.95, 0);
+      kaleGroup.add(bodyMesh);
+
+      // Ornamen Emas Dinding & Jendela
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.7 });
+      const floorBeam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.18, 3.7), trimMat);
+      floorBeam.position.set(0, 0.05, 0);
+      kaleGroup.add(floorBeam);
+
+      // Tangga Adat (Sapana) di depan
+      const stairMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.25), pillarMat);
+      stairMesh.position.set(-1.3, -0.9, 2.1);
+      stairMesh.rotation.x = -0.45;
+      kaleGroup.add(stairMesh);
+
+      const markerEpist = createHotspotSphere(0xd4af37);
+      markerEpist.position.set(0, 0.95, 1.9);
+      kaleGroup.add(markerEpist);
+      houseGroup.add(kaleGroup);
+      vrPartsMeshes.epistemologi = kaleGroup;
+
+      // 3. RAKKEANG (Atap Prisma & Timpa Laja - AKSIOLOGI)
+      const rakkeangGroup = new THREE.Group();
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x2b1810, roughness: 0.7 });
+      // Bentuk prisma segitiga menggunakan CylinderGeometry 3 sisi
+      const roofGeo = new THREE.CylinderGeometry(2.3, 2.3, 5.6, 3);
+      const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+      roofMesh.rotation.z = Math.PI / 2;
+      roofMesh.position.set(0, 2.75, 0);
+      rakkeangGroup.add(roofMesh);
+
+      // Timpa Laja (Segitiga bertingkat khas bangsawan Makassar di ujung atap)
+      const timpaGeo = new THREE.ConeGeometry(1.6, 1.4, 4);
+      const timpaL = new THREE.Mesh(timpaGeo, trimMat);
+      timpaL.position.set(-2.75, 2.7, 0);
+      timpaL.rotation.y = Math.PI / 4;
+      rakkeangGroup.add(timpaL);
+
+      const timpaR = new THREE.Mesh(timpaGeo, trimMat);
+      timpaR.position.set(2.75, 2.7, 0);
+      timpaR.rotation.y = Math.PI / 4;
+      rakkeangGroup.add(timpaR);
+
+      const markerAksio = createHotspotSphere(0xfef08a);
+      markerAksio.position.set(0, 2.9, 1.5);
+      rakkeangGroup.add(markerAksio);
+      houseGroup.add(rakkeangGroup);
+      vrPartsMeshes.aksiologi = rakkeangGroup;
+
+      // Kontrol Drag Mouse & Touch
+      setupOrbitControls(container, (dx, dy) => {
+        vrRotY += dx * 0.008;
+        vrRotX = Math.max(-0.3, Math.min(0.85, vrRotX + dy * 0.006));
+      }, (deltaZoom) => {
+        vrZoom = Math.max(6.5, Math.min(16, vrZoom + deltaZoom * 0.01));
+      });
+
+      vrInitialized = true;
+      animateVR();
+    }
+
+    function createHotspotSphere(colorHex) {
+      const geo = new THREE.SphereGeometry(0.24, 16, 16);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function animateVR() {
+      requestAnimationFrame(animateVR);
+      if (!vrRenderer || !vrScene || !vrCamera || appState.currentPhase !== 2) return;
+
+      // Rotasi lembut otomatis jika tidak sedang diseret
+      vrRotY += 0.002;
+      houseGroup.rotation.y = vrRotY;
+      vrCamera.position.x = 0;
+      vrCamera.position.y = 1.5 + vrRotX * 6;
+      vrCamera.position.z = vrZoom;
+      vrCamera.lookAt(0, vrTargetY, 0);
+
+      vrRenderer.render(vrScene, vrCamera);
+    }
+
+    function resizeVRCanvas() {
+      const container = document.getElementById('vr-canvas-wrapper');
+      if (!container || !vrRenderer || !vrCamera) return;
+      vrCamera.aspect = container.clientWidth / container.clientHeight;
+      vrCamera.updateProjectionMatrix();
+      vrRenderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function focusVRPart(partKey) {
+      appState.vrExplored.add(partKey);
+      document.getElementById('vr-explored-count').textContent = `${appState.vrExplored.size} / 3 Pilar`;
+
+      // Sorot tinggi kamera 3D sesuai bagian rumah
+      if (partKey === 'ontologi') vrTargetY = -1.0;
+      if (partKey === 'epistemologi') vrTargetY = 0.8;
+      if (partKey === 'aksiologi') vrTargetY = 2.4;
+
+      // Update status tombol
+      const checkDot = document.getElementById(`check-vr-${partKey}`);
+      if (checkDot) {
+        checkDot.classList.remove('bg-amber-400', 'bg-makassar-gold', 'bg-yellow-200');
+        checkDot.classList.add('bg-emerald-400');
+      }
+
+      // Tampilkan materi mendalam & kuis mini
+      const data = vrPillarsData[partKey];
+      const infoPanel = document.getElementById('vr-info-panel');
+      infoPanel.innerHTML = `
+        <div class="inline-block px-3 py-1 rounded-lg bg-makassar-maroon text-makassar-gold text-xs font-bold">
+          ${data.subtitle}
+        </div>
+        <h3 class="font-serif text-lg sm:text-xl font-bold text-makassar-dark">${data.title}</h3>
+        <p class="text-xs sm:text-sm text-gray-800 leading-relaxed bg-white p-3.5 rounded-xl border border-makassar-gold/40">
+          ${data.desc}
+        </p>
+      `;
+
+      const quizBox = document.getElementById('vr-quiz-box');
+      quizBox.classList.remove('hidden');
+      document.getElementById('vr-quiz-question').textContent = data.quizQ;
+
+      const optContainer = document.getElementById('vr-quiz-options');
+      optContainer.innerHTML = '';
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-2.5 rounded-xl border border-gray-300 bg-white hover:border-makassar-maroon text-xs text-gray-800 transition-all cursor-pointer';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          if (opt.correct) {
+            btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-xs font-semibold text-emerald-900';
+            showToast('Tepat sekali! Pemahaman filosofis Anda terverifikasi.', 'success');
+          } else {
+            btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-red-500 bg-red-50 text-xs text-red-900';
+            showToast('Kurang tepat. Coba cermati kembali fungsi bagian rumah panggung tersebut.', 'info');
+          }
+        };
+        optContainer.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // FASE 3: THREE.JS WEB-AR ARTEFAK SULAPA EPPA & LONTARA
+    // =========================================================================
+    let arScene, arCamera, arRenderer, arArtifactGroup;
+    let arInitialized = false;
+    let arRotY = 0, arRotX = 0.25, arZoom = 6.5;
+
+    function initARScene() {
+      if (arInitialized) return;
+      const container = document.getElementById('ar-canvas-wrapper');
+      if (!container) return;
+
+      arScene = new THREE.Scene();
+      arCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+      arRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      arRenderer.setSize(container.clientWidth, container.clientHeight);
+      arRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(arRenderer.domElement);
+
+      const amb = new THREE.AmbientLight(0xffffff, 0.8);
+      arScene.add(amb);
+
+      const spot = new THREE.PointLight(0xd4af37, 2, 25);
+      spot.position.set(4, 6, 6);
+      arScene.add(spot);
+
+      const redSpot = new THREE.PointLight(0x8b1e24, 1.5, 20);
+      redSpot.position.set(-4, -3, 4);
+      arScene.add(redSpot);
+
+      arArtifactGroup = new THREE.Group();
+      arScene.add(arArtifactGroup);
+
+      // 1. Cincin Hologram Marker AR di dasar
+      const ringGeo = new THREE.RingGeometry(1.9, 2.15, 32);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = Math.PI / 2;
+      ringMesh.position.y = -1.3;
+      arArtifactGroup.add(ringMesh);
+
+      // 2. Simbol 3D Sulapa Eppa (Belah Ketupat Kosmologi Bugis-Makassar)
+      const sulapaGeo = new THREE.OctahedronGeometry(1.25, 0);
+      const sulapaMat = new THREE.MeshStandardMaterial({
+        color: 0x8b1e24,
+        metalness: 0.4,
+        roughness: 0.25
+      });
+      const sulapaMesh = new THREE.Mesh(sulapaGeo, sulapaMat);
+      arArtifactGroup.add(sulapaMesh);
+
+      // Wireframe Emas di sekeliling Sulapa Eppa
+      const wireGeo = new THREE.OctahedronGeometry(1.38, 0);
+      const wireMat = new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true });
+      const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      arArtifactGroup.add(wireMesh);
+
+      // 3. Gulungan Lontara 3D Mengorbit
+      const scrollMat = new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.5 });
+      const scrollCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.2, 16), scrollMat);
+      scrollCyl.position.set(0, 1.45, 0);
+      scrollCyl.rotation.z = Math.PI / 2;
+      arArtifactGroup.add(scrollCyl);
+
+      setupOrbitControls(container, (dx, dy) => {
+        arRotY += dx * 0.01;
+        arRotX = Math.max(-0.5, Math.min(0.8, arRotX + dy * 0.008));
+      }, (deltaZoom) => {
+        arZoom = Math.max(4, Math.min(11, arZoom + deltaZoom * 0.01));
+      });
+
+      arInitialized = true;
+      animateAR();
+    }
+
+    function animateAR() {
+      requestAnimationFrame(animateAR);
+      if (!arRenderer || !arScene || !arCamera || appState.currentPhase !== 3) return;
+
+      arRotY += 0.008;
+      arArtifactGroup.rotation.y = arRotY;
+      arArtifactGroup.position.y = Math.sin(Date.now() * 0.002) * 0.12;
+      arCamera.position.set(0, 1.2 + arRotX * 4, arZoom);
+      arCamera.lookAt(0, 0.1, 0);
+
+      arRenderer.render(arScene, arCamera);
+    }
+
+    function resizeARCanvas() {
+      const container = document.getElementById('ar-canvas-wrapper');
+      if (!container || !arRenderer || !arCamera) return;
+      arCamera.aspect = container.clientWidth / container.clientHeight;
+      arCamera.updateProjectionMatrix();
+      arRenderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function selectARLayer(layerNum) {
+      appState.arLayer = layerNum;
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`ar-btn-${i}`);
+        if (i === layerNum) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-makassar-maroon bg-makassar-maroon/5 transition-all cursor-pointer';
+          btn.querySelector('span:last-child').textContent = 'Aktif';
+          btn.querySelector('span:last-child').className = 'text-xs px-2 py-0.5 rounded bg-makassar-maroon text-white';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-makassar-maroon/50 bg-white transition-all cursor-pointer';
+          btn.querySelector('span:last-child').textContent = 'Klik Bedah';
+          btn.querySelector('span:last-child').className = 'text-xs text-gray-400';
+        }
+      }
+
+      const layerInfo = arLayersData[layerNum];
+      document.getElementById('ar-layer-indicator').textContent = layerInfo.indicator;
+      document.getElementById('ar-detail-text').textContent = layerInfo.detail;
+
+      // Ubah warna inti objek 3D AR sesuai lapisan
+      if (arArtifactGroup && arArtifactGroup.children[1]) {
+        const colors = { 1: 0x8b1e24, 2: 0xd4af37, 3: 0x1e40af };
+        arArtifactGroup.children[1].material.color.setHex(colors[layerNum]);
+      }
+    }
+
+    async function toggleARCameraMode() {
+      const videoEl = document.getElementById('ar-webcam-feed');
+      const labelEl = document.getElementById('camera-btn-label');
+
+      if (!appState.arCameraActive) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          appState.webcamStream = stream;
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          appState.arCameraActive = true;
+          labelEl.textContent = 'Matikan Kamera AR';
+          showToast('Kamera AR aktif! Objek Sulapa Eppa diproyeksikan di ruang Anda.', 'success');
+        } catch (err) {
+          // Fallback elegan jika perangkat tidak memiliki kamera atau izin ditolak di iframe
+          videoEl.classList.add('hidden');
+          appState.arCameraActive = true;
+          labelEl.textContent = 'Mode Simulasi AR Aktif';
+          showToast('Kamera tidak tersedia di browser ini — menggunakan Mode Simulasi Ruang AR 3D.', 'info');
+        }
+      } else {
+        if (appState.webcamStream) {
+          appState.webcamStream.getTracks().forEach(t => t.stop());
+          appState.webcamStream = null;
+        }
+        videoEl.classList.add('hidden');
+        appState.arCameraActive = false;
+        labelEl.textContent = 'Aktifkan Kamera AR / Ruang Nyata';
+      }
+    }
+
+    // Helper Orbit Controls (Mouse & Touch)
+    function setupOrbitControls(el, onDrag, onZoom) {
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+
+      el.addEventListener('mousedown', e => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        onDrag(e.clientX - prevX, e.clientY - prevY);
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevX = e.touches[0].clientX;
+          prevY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      el.addEventListener('touchend', () => { isDragging = false; });
+      el.addEventListener('touchmove', e => {
+        if (!isDragging || e.touches.length !== 1) return;
+        onDrag(e.touches[0].clientX - prevX, e.touches[0].clientY - prevY);
+        prevX = e.touches[0].clientX;
+        prevY = e.touches[0].clientY;
+      }, { passive: true });
+
+      el.addEventListener('wheel', e => {
+        e.preventDefault();
+        onZoom(e.deltaY);
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // FASE 4: GENERATIVE AI (GEMINI API + SMART LOCAL FALLBACK)
+    // =========================================================================
+    function updateCaseStudyUI() {
+      const data = trackData[appState.selectedTrack];
+      document.getElementById('case-track-badge').textContent = `Fokus: ${data.label}`;
+      document.getElementById('case-study-text').textContent = data.caseStudy;
+    }
+
+    function fillSampleArgument() {
+      const data = trackData[appState.selectedTrack];
+      document.getElementById('chat-input').value = data.sampleAnswer;
+    }
+
+    function resetChat() {
+      appState.chatHistory = [];
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-makassar-maroon text-makassar-gold flex items-center justify-center text-xs font-serif font-bold shrink-0 border border-makassar-gold">TA</div>
+          <div class="bg-white p-3.5 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm max-w-[85%]">
+            <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+              Dialog telah diatur ulang. Silakan tuliskan analisis filosofis Anda terhadap studi kasus di samping dengan mengaitkan landasan ilmu dan nilai <em>Siri' na Pacce</em>.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('chat-input');
+      const userText = inputEl.value.trim();
+      if (!userText) return;
+
+      inputEl.value = '';
+      appendChatBubble('user', userText);
+
+      const loadingId = appendLoadingBubble();
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.disabled = true;
+
+      const aiResponse = await queryGeminiToAcca(userText);
+
+      removeLoadingBubble(loadingId);
+      appendChatBubble('ai', aiResponse);
+      sendBtn.disabled = false;
+
+      // Munculkan sertifikat penyelesaian setelah mahasiswa berpartisipasi aktif
+      showCompletionCertificate(userText);
+    }
+
+    function appendChatBubble(sender, text) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      if (sender === 'user') {
+        wrapper.className = 'flex items-start justify-end gap-3';
+        wrapper.innerHTML = `
+          <div class="bg-makassar-maroon text-white p-3.5 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
+            <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHTML(text)}</p>
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-3';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-makassar-maroon text-makassar-gold flex items-center justify-center text-xs font-serif font-bold shrink-0 border border-makassar-gold">TA</div>
+          <div class="bg-white p-3.5 rounded-2xl rounded-tl-none border border-makassar-gold/50 shadow-sm max-w-[88%] space-y-2">
+            <div class="text-xs sm:text-sm text-gray-800 leading-relaxed whitespace-pre-line">${formatAIText(text)}</div>
+          </div>
+        `;
+      }
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendLoadingBubble() {
+      const id = 'loading-' + Date.now();
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.id = id;
+      wrapper.className = 'flex items-start gap-3';
+      wrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-makassar-maroon text-makassar-gold flex items-center justify-center text-xs font-serif font-bold shrink-0">TA</div>
+        <div class="bg-white px-4 py-3 rounded-2xl rounded-tl-none border border-gray-200 text-xs text-gray-500 italic flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-makassar-maroon animate-bounce"></span>
+          <span>To Acca sedang menelaah argumen filosofis Anda...</span>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return id;
+    }
+
+    function removeLoadingBubble(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    // Integrasi Gemini API dengan Exponential Backoff + Fallback Cerdas
+    async function queryGeminiToAcca(userArgument) {
+      const trackInfo = trackData[appState.selectedTrack];
+      const systemPrompt = `Anda adalah "To Acca", seorang cendekiawan adat Bugis-Makassar sekaligus guru besar Filsafat Ilmu untuk mahasiswa Prodi Pendidikan Bahasa dan Sastra Indonesia (PBSI) Universitas Negeri Makassar (UNM).
+Tugas Anda:
+1. Mengevaluasi tanggapan mahasiswa terhadap studi kasus: "${trackInfo.caseStudy}".
+2. Gunakan bahasa Indonesia akademik yang hangat, bijaksana, namun kritis, sesekali menyisipkan istilah budaya Makassar yang relevan (seperti Siri', Pacce, Ada' Tongeng, Sulapa Eppa).
+3. Nilai argumen mahasiswa berdasarkan 3 pilar: ketepatan konsep Filsafat Ilmu (Ontologi/Epistemologi/Aksiologi), penghayatan nilai Siri' (integritas akademik), dan nilai Pacce (empati/kebermanfaatan sosial).
+4. Berikan pujian atas poin yang kuat, saran pengayaan singkat, dan tutup dengan satu pertanyaan reflektif singkat (maksimal 180 kata).`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userArgument }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      // Coba panggil Gemini API dengan retry exponential backoff
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (reply) return reply;
+          }
+        } catch (err) {
+          // Lanjut ke retry atau fallback jika lingkungan offline
+        }
+        if (attempt < delays.length) {
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+
+      // Fallback Evaluasi Dialektis Cerdas jika API Key tidak diset di lingkungan hosting eksternal
+      return generateLocalToAccaEvaluation(userArgument);
+    }
+
+    function generateLocalToAccaEvaluation(text) {
+      const lower = text.toLowerCase();
+      const hasSiri = lower.includes('siri');
+      const hasPacce = lower.includes('pacce');
+      const hasFil = lower.includes('epistemologi') || lower.includes('aksiologi') || lower.includes('ontologi') || lower.includes('kebenaran');
+
+      let scoreNote = 'Analisis yang bernas, Ananda!';
+      if (hasSiri && hasPacce && hasFil) {
+        scoreNote = 'Luar biasa! Anda berhasil menyatukan pisau analisis Filsafat Ilmu dengan ruh Siri\' na Pacce secara utuh.';
+      } else if (!hasSiri || !hasPacce) {
+        scoreNote = 'Langkah awal yang baik, namun mari pertajam lagi kaitan antara prinsip Siri\' (integritas) dan Pacce (empati sosial) dalam argumen Anda.';
+      }
+
+      return `${scoreNote}\n\n• **Tinjauan Epistemologi & Siri':** Dalam tradisi keilmuan UNM yang berakar pada *Ada' Tongeng*, memanipulasi data bahasa/sastra demi sensasi merupakan bentuk pengingkaran terhadap kejujuran akademik. Peneliti yang memiliki *Siri'* akan menjaga keaslian sumber.\n• **Tinjauan Aksiologi & Pacce:** Ilmu bahasa dan sastra tidak boleh tercerabut dari pemilik aslinya. Rasa *Pacce* menuntut kita memuliakan komunitas penutur lokal agar ilmu membawa maslahat.\n\n**Refleksi Penutup:** Sebagai calon pendidik bahasa di masa depan, langkah konkret apa yang akan Anda lakukan saat membimbing siswa agar tidak terjebak plagiarisme di era kecerdasan artifisial?`;
+    }
+
+    function showCompletionCertificate(userText) {
+      appState.aiEvaluated = true;
+      const cert = document.getElementById('completion-certificate');
+      cert.classList.remove('hidden');
+
+      const mins = Math.max(1, Math.round(appState.secondsElapsed / 60));
+      document.getElementById('cert-track').textContent = trackData[appState.selectedTrack].label;
+      document.getElementById('cert-duration').textContent = `${mins} Menit (Sesi Mandiri Interaktif)`;
+      document.getElementById('cert-score').textContent = userText.length > 80
+        ? 'Sangat Kritis & Berintegritas (Tuntas)'
+        : 'Baik & Reflektif (Tuntas)';
+    }
+
+    function copySummaryReport() {
+      const trackLabel = trackData[appState.selectedTrack].label;
+      const timerText = document.getElementById('session-timer').textContent;
+      const summary = `BUKTI PENYELESAIAN PROTOTIPE PAPPASENG EPISTEMIKA\nMata Kuliah: Pengantar Filsafat Ilmu (Prodi PBSI UNM)\nKearifan Lokal: Siri' na Pacce\nFokus Kajian: ${trackLabel}\nDurasi Sesi: ${timerText}\nStatus: Tuntas (Fase 1 Orientasi, Fase 2 VR Balla Lompoa, Fase 3 AR Lontara, Fase 4 Dialog GenAI To Acca).`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = summary;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Ringkasan bukti penyelesaian berhasil disalin ke clipboard!', 'success');
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function formatAIText(str) {
+      return escapeHTML(str)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-makassar-maroon">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    }
+
+    // Responsif Resize Window
+    window.addEventListener('resize', () => {
+      resizeVRCanvas();
+      resizeARCanvas();
+    });
+
+    // Mulai Timer saat Halaman Dimuat
+    window.onload = () => {
+      startSessionTimer();
+    };
+  </script>
+</body>
+</html>
